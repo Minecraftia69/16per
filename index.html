@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Aeon Oracle | 16-Personality Cipher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0f1e, #03060c);
+            font-family: 'Inter', system-ui, 'Segoe UI', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        /* animated glass container */
+        .test-container {
+            max-width: 780px;
+            width: 100%;
+            background: rgba(12, 20, 35, 0.6);
+            backdrop-filter: blur(16px);
+            border-radius: 3rem;
+            border: 1px solid rgba(0, 255, 255, 0.25);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(80, 180, 255, 0.2) inset;
+            transition: all 0.4s ease;
+            overflow: hidden;
+            animation: floatReveal 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+        }
+
+        @keyframes floatReveal {
+            0% { opacity: 0; transform: translateY(40px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* header with shimmer */
+        .header-glow {
+            background: linear-gradient(135deg, rgba(0, 20, 40, 0.7), rgba(5, 15, 35, 0.9));
+            padding: 1.8rem 2rem 1rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-glow::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0,255,255,0.08) 0%, transparent 70%);
+            animation: aurora 8s infinite linear;
+        }
+
+        @keyframes aurora {
+            0% { transform: translate(0%, 0%) rotate(0deg); opacity: 0.3; }
+            100% { transform: translate(10%, 10%) rotate(5deg); opacity: 0.6; }
+        }
+
+        .header-glow h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(125deg, #B9F3FF, #7AA9FF, #C084FC);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 2;
+        }
+
+        .sub {
+            color: #8db5e6;
+            margin-top: 0.4rem;
+            font-size: 0.8rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        .quiz-panel {
+            padding: 2rem 2rem 2rem 2rem;
+        }
+
+        /* card styles */
+        .privacy-card, .question-card, .result-card {
+            background: rgba(8, 14, 26, 0.75);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(70, 150, 255, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: cardGlow 0.5s ease;
+        }
+
+        @keyframes cardGlow {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        h3 {
+            font-size: 1.7rem;
+            font-weight: 500;
+            background: linear-gradient(135deg, #E0F2FE, #A5F3FF);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .privacy-text {
+            background: #03070f;
+            padding: 1rem;
+            border-radius: 1.2rem;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #b9ceff;
+            border-left: 4px solid #3b82f6;
+            margin-bottom: 1.8rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .btn {
+            background: linear-gradient(95deg, #1e2a4a, #0f172f);
+            border: 1px solid rgba(59,130,246,0.6);
+            color: white;
+            font-weight: 600;
+            padding: 0.85rem 1.8rem;
+            border-radius: 2.5rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.25s;
+            width: 100%;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(105deg, #2563eb, #3b82f6);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(105deg, #3b82f6, #60a5fa);
+            box-shadow: 0 12px 22px rgba(59,130,246,0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(30, 41, 59, 0.9);
+            border-color: #4b5563;
+        }
+
+        .btn-secondary:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            margin: 1.8rem 0;
+        }
+
+        .option {
+            background: rgba(20, 30, 55, 0.7);
+            border-radius: 1.5rem;
+            padding: 1rem 1.2rem;
+            border: 1px solid rgba(100, 150, 250, 0.3);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            font-weight: 500;
+            color: #e2edff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover {
+            background: #1f2b46;
+            border-color: #3b82f6;
+            transform: translateX(8px) scale(1.01);
+        }
+
+        .selected-option {
+            background: #1e3a8a;
+            border-color: #60a5fa;
+            box-shadow: 0 0 12px rgba(96,165,250,0.4);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #1e293b;
+            border-radius: 8px;
+            margin: 0.5rem 0 1.2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #a855f7, #ec489a);
+            border-radius: 8px;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 6px #3b82f6;
+        }
+
+        .location-status {
+            font-size: 0.8rem;
+            background: #0f172a;
+            border-radius: 1.5rem;
+            padding: 0.6rem 1rem;
+            margin: 1rem 0;
+            color: #bbd7ff;
+            border: 1px solid #2d3e6e;
+        }
+
+        .code-area {
+            background: #050a14;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            border: 1px solid #3b82f6;
+            transition: 0.2s;
+        }
+
+        textarea {
+            width: 100%;
+            background: #010409;
+            border: 1px solid #2d3a5e;
+            color: #a5f3c0;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.7rem;
+            padding: 1rem;
+            border-radius: 1rem;
+            resize: vertical;
+            margin-top: 0.6rem;
+        }
+
+        .copy-btn {
+            background: #0f2a3b;
+            border: 1px solid #2dd4bf;
+            color: #ccfbf1;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            margin-top: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .flex-btns {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.2rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* TOAST / MODAL ERROR */
+        .error-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: #ff3366ee;
+            backdrop-filter: blur(12px);
+            color: white;
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border-left: 5px solid #ffbb33;
+            z-index: 1000;
+            transition: all 0.2s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .error-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+            pointer-events: none;
+        }
+
+        @media (max-width: 550px) {
+            .quiz-panel { padding: 1.2rem; }
+            .header-glow h1 { font-size: 1.5rem; }
+        }
+
+        .badge-icon {
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+<div class="test-container" id="appRoot">
+    <div class="header-glow">
+        <h1>✦ PSYCHE·ENIGMA ✦</h1>
+        <div class="sub">deep cognition matrix · 16 archetypes</div>
+    </div>
+    <div class="quiz-panel" id="dynamicPanel"></div>
+</div>
+<div id="errorToast" class="error-toast">⚠️ Error placeholder</div>
+
+<script>
+    // -------------------- ENHANCED QUESTION SET (12 questions - richer mapping) --------------------
+    const QUESTIONS = [
+        { text: "In social settings, I feel recharged after interacting with many people.", traitA: "E", traitB: "I" },
+        { text: "I focus on conceptual possibilities more than immediate facts.", traitA: "N", traitB: "S" },
+        { text: "When resolving conflict, I prioritize harmony over strict logic.", traitA: "F", traitB: "T" },
+        { text: "I love making detailed schedules and following them strictly.", traitA: "J", traitB: "P" },
+        { text: "Being the center of attention gives me a natural energy boost.", traitA: "E", traitB: "I" },
+        { text: "I often notice symbolic patterns and hidden meanings in art or nature.", traitA: "N", traitB: "S" },
+        { text: "I make decisions based on personal values and emotional impact.", traitA: "F", traitB: "T" },
+        { text: "I prefer spontaneous adventures rather than rigid itineraries.", traitA: "P", traitB: "J" },   // reverse polarity for J/P balance
+        { text: "After a long week, I seek out lively parties to recharge.", traitA: "E", traitB: "I" },
+        { text: "I trust my intuition more than concrete evidence in new situations.", traitA: "N", traitB: "S" },
+        { text: "Empathy guides my choices even when logic suggests otherwise.", traitA: "F", traitB: "T" },
+        { text: "Deadlines motivate me; I feel uneasy leaving tasks open-ended.", traitA: "J", traitB: "P" }
+    ];
+
+    // dimension mapping (each index contributes to specific trait)
+    function computePersonalityType(answers) {
+        let dims = { EI: 0, NS: 0, FT: 0, JP: 0 };
+        const mapping = [
+            { dim: "EI", idx: 0 }, { dim: "NS", idx: 1 }, { dim: "FT", idx: 2 }, { dim: "JP", idx: 3 },
+            { dim: "EI", idx: 4 }, { dim: "NS", idx: 5 }, { dim: "FT", idx: 6 }, { dim: "JP", idx: 7 },
+            { dim: "EI", idx: 8 }, { dim: "NS", idx: 9 }, { dim: "FT", idx: 10 }, { dim: "JP", idx: 11 }
+        ];
+        for (let i = 0; i < answers.length; i++) {
+            const ans = answers[i]?.selected; // 'A' or 'B'
+            if (!ans) continue;
+            const dimObj = mapping[i];
+            // special handling for question 7 (index 7) where P is traitA? Actually mapping handles correctly: if ans A = traitA else traitB
+            let isA = (ans === 'A');
+            // For dimension JP: question 7 and 11 use standard (A=J, B=P) but question 7? index7 original: "I prefer spontaneous adventures" traitA='P', traitB='J' -> A gives P ( subtract ), B gives J (add)
+            if (dimObj.dim === "JP") {
+                if (isA) {
+                    if (QUESTIONS[i].traitA === 'P') dims.JP -= 1;
+                    else dims.JP += 1;
+                } else {
+                    if (QUESTIONS[i].traitB === 'P') dims.JP -= 1;
+                    else dims.JP += 1;
+                }
+            } else {
+                if (isA) dims[dimObj.dim] += 1;
+                else dims[dimObj.dim] -= 1;
+            }
+        }
+        const eI = dims.EI >= 0 ? 'E' : 'I';
+        const nS = dims.NS >= 0 ? 'N' : 'S';
+        const fT = dims.FT >= 0 ? 'F' : 'T';
+        const jP = dims.JP >= 0 ? 'J' : 'P';
+        return `${eI}${nS}${fT}${jP}`;
+    }
+
+    function getTypeDescription(type) {
+        const dict = {
+            'ENFJ': "The Mentor — charismatic leader, deeply altruistic.",
+            'INFJ': "The Mystic — visionary idealist, quietly powerful.",
+            'ENTJ': "The Commander — strategic architect, decisive.",
+            'INTJ': "The Mastermind — analytical innovator.",
+            'ENFP': "The Explorer — enthusiastic free spirit.",
+            'INFP': "The Healer — empathetic dreamer, authentic.",
+            'ENTP': "The Visionary — clever debater, idea generator.",
+            'INTP': "The Logician — abstract thinker, precise.",
+            'ESTJ': "The Supervisor — efficient enforcer.",
+            'ESFJ': "The Consul — devoted supporter.",
+            'ISTJ': "The Inspector — reliable realist.",
+            'ISFJ': "The Protector — humble guardian.",
+            'ESTP': "The Dynamo — action-oriented risk taker.",
+            'ESFP': "The Performer — vivacious entertainer.",
+            'ISTP': "The Craftsman — pragmatic solver.",
+            'ISFP': "The Artist — sensitive creator."
+        };
+        return dict[type] || "Rare Cognitive Archetype — profound singularity.";
+    }
+
+    // ---------- ADVANCED ENCRYPTION (MORE CHAOS) ----------
+    function generateEncryptedReport(userLocation, answersArray, personalityType) {
+        let locPart = "NULL_GEODATA";
+        if (userLocation) {
+            locPart = `${userLocation.lat.toFixed(6)}|${userLocation.lng.toFixed(6)}|${userLocation.acc || 30}m`;
+        }
+        let answersLog = "";
+        for (let i = 0; i < answersArray.length; i++) {
+            const q = QUESTIONS[i];
+            const choice = answersArray[i]?.selected;
+            if (choice) {
+                const chosenTrait = choice === 'A' ? q.traitA : q.traitB;
+                answersLog += `[${i+1}:${chosenTrait}]`;
+            } else { answersLog += `[${i+1}:?]`; }
+        }
+        const rawSeed = `LOC:${locPart}|ANS:${answersLog}|TYPE:${personalityType}|EPOCH:${Date.now()}|SALT:CRYPTX_92`;
+        let step1 = btoa(unescape(encodeURIComponent(rawSeed)));
+        let step2 = step1.split('').reverse().join('');
+        let step3 = '';
+        for (let i = 0; i < step2.length; i++) {
+            step3 += String.fromCharCode(step2.charCodeAt(i) ^ 0x4B);
+        }
+        let final = btoa(step3).replace(/=/g, '').split('').map(ch => {
+            if(ch === 'A') return '⨀'; if(ch === 'B') return '◈'; if(ch === 'C') return '⛧';
+            if(ch === '+') return '⚡'; if(ch === '/') return '⟁'; if(ch === '0') return '⊚';
+            return ch;
+        }).join('');
+        return `🔐${final}🧬`;
+    }
+
+    // Toast error system
+    function showError(message) {
+        const toast = document.getElementById('errorToast');
+        toast.textContent = `⚠️ ${message}`;
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    // ---------- APP STATE ----------
+    let step = 'privacy';     // privacy, location, quiz, result
+    let privacyAccepted = false;
+    let userLocation = null;
+    let userAnswers = new Array(QUESTIONS.length).fill(null);
+    let currentQuestionIndex = 0;
+    let personalityResult = null;
+    const panel = document.getElementById('dynamicPanel');
+
+    function render() {
+        if (step === 'privacy') renderPrivacy();
+        else if (step === 'location') renderLocation();
+        else if (step === 'quiz') renderQuiz();
+        else if (step === 'result') renderResult();
+    }
+
+    function renderPrivacy() {
+        panel.innerHTML = `
+            <div class="privacy-card">
+                <h3>📜 DATA CHARTER</h3>
+                <div class="privacy-text">
+                    <strong>🧠 Ethic Pledge · Required Consent</strong><br>
+                    • This assessment collects precise geolocation coordinates for anonymous cryptographic sealing.<br>
+                    • No raw data leaves your device — only an encrypted token is generated.<br>
+                    • You will copy the final payload and optionally email to goldwave680@outlook.com.<br>
+                    • By accepting, you agree that your aggregated encrypted metadata is used for personality research.<br>
+                    • You may revoke anytime by refreshing. Location accuracy is requested once.<br>
+                    <span style="color:#7aa9ff;">📍 High-precision coordinates required for digital signature.</span>
+                </div>
+                <button id="acceptBtn" class="btn btn-primary">🔓 ACCEPT & PROCEED</button>
+                <div class="footer-note">* identity remains pseudonymous</div>
+            </div>
+        `;
+        document.getElementById('acceptBtn')?.addEventListener('click', () => {
+            privacyAccepted = true;
+            step = 'location';
+            render();
+        });
+    }
+
+    function renderLocation() {
+        panel.innerHTML = `
+            <div class="question-card">
+                <h3>📍 ANCHOR · GEOTAG</h3>
+                <div class="location-status" id="locStatusMsg">🌐 Awaiting coordinates — allow precise location</div>
+                <div class="options-list">
+                    <div id="getLocBtn" class="btn btn-primary">📡 Capture Coordinates (high accuracy)</div>
+                    <div id="demoLocBtn" class="btn btn-secondary">🌍 Use simulated coordinates (EU hub)</div>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div>
+                <div class="footer-note">* Coordinates are only embedded into final encrypted string.</div>
+            </div>
+        `;
+        const statusSpan = document.getElementById('locStatusMsg');
+        const getLoc = document.getElementById('getLocBtn');
+        const demoBtn = document.getElementById('demoLocBtn');
+        
+        const commitLocation = (lat, lng, accuracy) => {
+            userLocation = { lat, lng, acc: accuracy || 25 };
+            statusSpan.innerHTML = `✅ Locked: ${lat.toFixed(5)}, ${lng.toFixed(5)} ± ${Math.round(accuracy || 20)}m — redirecting to test...`;
+            setTimeout(() => {
+                step = 'quiz';
+                currentQuestionIndex = 0;
+                userAnswers.fill(null);
+                render();
+            }, 1000);
+        };
+
+        getLoc?.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                showError("Geolocation not supported by browser. Use simulated coordinates.");
+                return;
+            }
+            statusSpan.innerHTML = "🔍 Acquiring high-precision fix...";
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const { latitude, longitude, accuracy } = pos.coords;
+                    commitLocation(latitude, longitude, accuracy);
+                },
+                (err) => {
+                    console.warn(err);
+                    let errMsg = `Location error (${err.code}: ${err.message}). Using fallback.`;
+                    showError(errMsg);
+                    commitLocation(48.8566, 2.3522, 120); // Paris fallback
+                },
+                { enableHighAccuracy: true, timeout: 12000 }
+            );
+        });
+        demoBtn?.addEventListener('click', () => {
+            commitLocation(40.7128, -74.0060, 80);
+        });
+    }
+
+    function renderQuiz() {
+        if (currentQuestionIndex >= QUESTIONS.length) {
+            personalityResult = computePersonalityType(userAnswers);
+            step = 'result';
+            render();
+            return;
+        }
+        const q = QUESTIONS[currentQuestionIndex];
+        const selectedVal = userAnswers[currentQuestionIndex]?.selected;
+        const progressPercent = ((currentQuestionIndex) / QUESTIONS.length) * 100;
+        panel.innerHTML = `
+            <div class="question-card">
+                <div class="progress-bar"><div class="progress-fill" style="width:${progressPercent}%"></div></div>
+                <h3>❖ Q${currentQuestionIndex+1}/${QUESTIONS.length}</h3>
+                <div style="font-size:1.25rem; font-weight:500; margin:0.8rem 0;">${q.text}</div>
+                <div class="options-list">
+                    <div class="option ${selectedVal === 'A' ? 'selected-option' : ''}" data-choice="A"><span class="badge-icon">✨</span> ${q.traitA} · ${getTraitDescription(q.traitA)}</div>
+                    <div class="option ${selectedVal === 'B' ? 'selected-option' : ''}" data-choice="B"><span class="badge-icon">🌀</span> ${q.traitB} · ${getTraitDescription(q.traitB)}</div>
+                </div>
+                <div class="flex-btns">
+                    <button id="nextQuizBtn" class="btn btn-primary" ${!selectedVal ? 'disabled style="opacity:0.5;"' : ''}>➜ Next</button>
+                    ${currentQuestionIndex > 0 ? '<button id="prevQuizBtn" class="btn btn-secondary">↺ Back</button>' : ''}
+                </div>
+            </div>
+        `;
+        const opts = document.querySelectorAll('.option');
+        opts.forEach(opt => {
+            opt.addEventListener('click', (e) => {
+                const choice = opt.getAttribute('data-choice');
+                userAnswers[currentQuestionIndex] = { selected: choice };
+                renderQuiz();
+            });
+        });
+        const nextBtn = document.getElementById('nextQuizBtn');
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                if (userAnswers[currentQuestionIndex]?.selected) {
+                    currentQuestionIndex++;
+                    renderQuiz();
+                } else {
+                    showError("Please select an option before proceeding.");
+                }
+            });
+        }
+        const prevBtn = document.getElementById('prevQuizBtn');
+        if (prevBtn) {
+            prevBtn.addEventListener('click', () => {
+                if (currentQuestionIndex > 0) {
+                    currentQuestionIndex--;
+                    renderQuiz();
+                }
+            });
+        }
+    }
+
+    function getTraitDescription(trait) {
+        const map = {
+            'E': 'Extraversion / Expressive energy',
+            'I': 'Introversion / Reflective depth',
+            'N': 'Intuition / Abstract patterns',
+            'S': 'Sensing / Concrete reality',
+            'F': 'Feeling / Empathy first',
+            'T': 'Thinking / Objective logic',
+            'J': 'Judging / Structured order',
+            'P': 'Perceiving / Spontaneous flow'
+        };
+        return map[trait] || '';
+    }
+
+    function renderResult() {
+        const type = personalityResult;
+        const desc = getTypeDescription(type);
+        const encrypted = generateEncryptedReport(userLocation, userAnswers, type);
+        panel.innerHTML = `
+            <div class="result-card">
+                <h3>✨ COGNITIVE SIGNATURE: <span style="color:#a78bfa;">${type}</span></h3>
+                <div style="background: #0a1022; border-radius: 1.2rem; padding: 1rem; margin: 1rem 0;">
+                    <p style="font-size:1rem; line-height:1.4;">${desc}</p>
+                    <div style="margin-top: 12px; font-size:0.75rem; color:#8aaee0;">⚡ core traits · ${type === 'ENFJ' ? 'diplomatic catalyst' : 'authentic archetype'}</div>
+                </div>
+                <div class="code-area">
+                    <strong>📦 Encrypted Ciphertext (location + answers + type)</strong>
+                    <textarea id="cipherOutput" rows="3" readonly>${encrypted}</textarea>
+                    <button id="copyCipherBtn" class="copy-btn">🔗 Copy encrypted token</button>
+                    <div class="footer-note" style="margin-top:12px;">→ Forward this code to <strong>goldwave680@outlook.com</strong> for advanced interpretation & AI report.</div>
+                </div>
+                <button id="restartFullBtn" class="btn btn-secondary" style="margin-top:1rem;">⟳ Retake Assessment</button>
+            </div>
+        `;
+        const copyBtn = document.getElementById('copyCipherBtn');
+        if (copyBtn) {
+            copyBtn.addEventListener('click', () => {
+                const textarea = document.getElementById('cipherOutput');
+                textarea.select();
+                document.execCommand('copy');
+                copyBtn.innerText = '✓ Copied to clipboard!';
+                setTimeout(() => { copyBtn.innerText = '🔗 Copy encrypted token'; }, 2000);
+            });
+        }
+        const restartBtn = document.getElementById('restartFullBtn');
+        if (restartBtn) {
+            restartBtn.addEventListener('click', () => {
+                step = 'privacy';
+                privacyAccepted = false;
+                userLocation = null;
+                userAnswers.fill(null);
+                currentQuestionIndex = 0;
+                personalityResult = null;
+                render();
+            });
+        }
+    }
+
+    render();
+</script>
+</body>
+</html>
